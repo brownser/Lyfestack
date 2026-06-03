@@ -36,6 +36,28 @@ export interface Goal {
   updatedAt: string;
 }
 
+export interface PlanTaskPreview {
+  title: string;
+  description: string;
+  type: string;
+  durationMinutes: number;
+  dayOffset: number;
+  milestoneIndex?: number;
+}
+
+export interface PlanMilestonePreview {
+  title: string;
+  dueDayOffset: number;
+}
+
+export interface PlanPreview {
+  title: string;
+  description: string;
+  estimatedDurationDays: number;
+  milestones: PlanMilestonePreview[];
+  tasks: PlanTaskPreview[];
+}
+
 export interface Plan {
   id: string;
   userId: string;
@@ -75,15 +97,25 @@ export async function updateGoal(id: string, patch: Partial<Pick<Goal, 'title' |
   return res.goal;
 }
 
+export async function previewPlan(
+  templateId: string,
+  answers: DiagnosticAnswer[],
+): Promise<PlanPreview> {
+  const res = await request<{ planPreview: PlanPreview }>('/api/goals/plan-preview', {
+    method: 'POST',
+    body: { templateId, answers },
+  });
+  return res.planPreview;
+}
+
 export async function generatePlan(
   goalId: string,
   templateId: string,
   answers: DiagnosticAnswer[],
-  userId: string,
 ): Promise<Plan> {
   const res = await request<{ plan: Plan }>(`/api/goals/${goalId}/plan`, {
     method: 'POST',
-    body: { templateId, answers, userId },
+    body: { templateId, answers },
   });
   return res.plan;
 }

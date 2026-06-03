@@ -39,7 +39,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signup: async (email, password, name) => {
     set({ isLoading: true, error: null });
     try {
-      const result = await authApi.signup({ email, password, name });
+      const result = await authApi.signup({
+        email,
+        password,
+        ...(name ? { name } : {}),
+      });
       setAuthToken(result.token);
       set({ user: result.user, token: result.token, isAuthenticated: true, isLoading: false });
     } catch (err: unknown) {

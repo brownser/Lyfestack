@@ -54,6 +54,9 @@ export default function ProfileScreen() {
     [TrustTier.ASSISTED]: 'Assisted (smart defaults)',
     [TrustTier.AUTONOMOUS]: 'Autonomous (agents act freely)',
   };
+  const displayName = user?.displayName ?? user?.name ?? 'User';
+  const timezone = user?.timezone ?? 'UTC';
+  const trustTier = user?.trustTier ?? TrustTier.ASSISTED;
 
   const handleLogout = () => {
     logout();
@@ -71,13 +74,13 @@ export default function ProfileScreen() {
         <View style={styles.userCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
-              {(user?.displayName ?? 'U').charAt(0).toUpperCase()}
+              {displayName.charAt(0).toUpperCase()}
             </Text>
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>{user?.displayName ?? 'User'}</Text>
+            <Text style={styles.userName}>{displayName}</Text>
             <Text style={styles.userEmail}>{user?.email}</Text>
-            <Text style={styles.userTimezone}>{user?.timezone ?? 'UTC'}</Text>
+            <Text style={styles.userTimezone}>{timezone}</Text>
           </View>
         </View>
 
@@ -86,7 +89,7 @@ export default function ProfileScreen() {
           <Text style={styles.sectionLabel}>AGENT TRUST LEVEL</Text>
           <View style={styles.trustCard}>
             <Text style={styles.trustValue}>
-              {user?.trustTier ? trustLabel[user.trustTier] : 'Assisted'}
+              {trustLabel[trustTier]}
             </Text>
             <Text style={styles.trustHint}>
               Higher trust = agents act more autonomously. Adjust as you build confidence in your system.
@@ -97,7 +100,7 @@ export default function ProfileScreen() {
                   key={tier}
                   style={[
                     styles.trustBarSegment,
-                    user?.trustTier === tier && styles.trustBarSegmentActive,
+                    trustTier === tier && styles.trustBarSegmentActive,
                   ]}
                 >
                   <Text style={styles.trustBarLabel}>
@@ -175,7 +178,7 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ACCOUNT</Text>
           <View style={styles.settingsGroup}>
-            <SettingRow label="Change timezone" value={user?.timezone ?? 'UTC'} onPress={() => {}} />
+            <SettingRow label="Change timezone" value={timezone} onPress={() => {}} />
             <View style={styles.divider} />
             <SettingRow label="Export my data" onPress={() => {}} />
             <View style={styles.divider} />

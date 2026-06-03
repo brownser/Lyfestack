@@ -5,12 +5,21 @@ import { ValidationError, NotFoundError } from '../../errors/AppError';
 import { templateService } from '../../templates/template.service';
 import type { DiagnosticAnswer } from '../../templates/template.types';
 import { planningEngine } from './planning.engine';
-import type { UserContext } from './planning.types';
+import type { PlanDraft, UserContext } from './planning.types';
 
 // In-memory store — replaced by DB repository in a later milestone
 const planStore = new Map<string, Plan>();
 
 export class PlanningService {
+  previewPlan(
+    templateId: string,
+    answers: DiagnosticAnswer[],
+    context: UserContext,
+  ): PlanDraft {
+    const template = templateService.getById(templateId);
+    return planningEngine.generatePlan(template, answers, context);
+  }
+
   createPlan(
     goalId: string,
     templateId: string,
@@ -21,8 +30,7 @@ export class PlanningService {
       throw new ValidationError(`Plan already exists for goal ${goalId}`, 'PLAN_EXISTS');
     }
 
-    const template = templateService.getById(templateId);
-    const draft = planningEngine.generatePlan(template, answers, context);
+    const draft = this.previewPlan(templateId, answers, context);
 
     const now = new Date().toISOString();
     const startDate = now.slice(0, 10);

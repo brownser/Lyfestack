@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { ValidationError } from '../errors/AppError';
 import type { GoalService } from '../services/goal.service';
+import type { DiagnosticAnswer } from '../templates/template.types';
 
 const createGoalSchema = z.object({
   title: z.string().min(1).max(200),
@@ -28,6 +29,19 @@ const generatePlanSchema = z.object({
   ),
 });
 
+type CreateGoalBody = {
+  title: string;
+  description: string;
+  templateId?: string;
+  diagnosticAnswers?: DiagnosticAnswer[];
+  targetDate?: string;
+};
+
+type GeneratePlanBody = {
+  templateId: string;
+  answers: DiagnosticAnswer[];
+};
+
 export class GoalController {
   constructor(private readonly goalService: GoalService) {}
 
@@ -42,9 +56,10 @@ export class GoalController {
     }
 
     try {
+      const data = parsed.data as CreateGoalBody;
       const goal = await this.goalService.createGoal({
         userId: req.user.id,
-        ...parsed.data,
+        ...data,
       });
       res.status(201).json({ goal });
     } catch (err) {
@@ -83,6 +98,29 @@ export class GoalController {
     }
   };
 
+  previewPlan = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    if (!req.user) {
+      return next(new ValidationError('Authentication required'));
+    }
+
+    const parsed = generatePlanSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return next(new ValidationError(parsed.error.issues[0]?.message ?? 'Invalid input'));
+    }
+
+    try {
+      const data = parsed.data as GeneratePlanBody;
+      const planPreview = this.goalService.previewPlan(
+        data.templateId,
+        data.answers,
+        req.user.id,
+      );
+      res.json({ planPreview });
+    } catch (err) {
+      next(err);
+    }
+  };
+
   generatePlan = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     if (!req.user) {
       return next(new ValidationError('Authentication required'));
@@ -99,10 +137,11 @@ export class GoalController {
     }
 
     try {
+      const data = parsed.data as GeneratePlanBody;
       const plan = await this.goalService.generatePlan(
         id,
-        parsed.data.templateId,
-        parsed.data.answers,
+        data.templateId,
+        data.answers,
         req.user.id,
       );
       res.status(201).json({ plan });

@@ -1,9 +1,13 @@
+import type { TrustTier } from '@lyfestack/shared';
 import { request } from './api';
 
 export interface AuthUser {
   id: string;
   email: string;
   name?: string;
+  displayName?: string;
+  timezone?: string;
+  trustTier?: TrustTier;
 }
 
 export interface AuthResult {

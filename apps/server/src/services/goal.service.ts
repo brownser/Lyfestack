@@ -95,6 +95,15 @@ export class GoalService {
     return goal;
   }
 
+  previewPlan(templateId: string, answers: DiagnosticAnswer[], userId: string) {
+    return planningService.previewPlan(templateId, answers, {
+      userId,
+      trustTier: TrustTier.AUTONOMOUS,
+      engagementVelocity: 0.5,
+      currentTaskLoad: 0,
+    });
+  }
+
   async generatePlan(
     goalId: string,
     templateId: string,

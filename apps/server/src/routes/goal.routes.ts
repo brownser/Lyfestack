@@ -27,14 +27,17 @@ export function createGoalRouter(): Router {
     const { getSupabaseClient } = require('../config/database') as { getSupabaseClient: () => import('@supabase/supabase-js').SupabaseClient };
     authMiddleware = createAuthMiddleware(getSupabaseClient());
   } catch {
-    // If DB not configured, use a passthrough middleware
-    authMiddleware = (_req, _res, next) => next();
+    // If DB is not configured, let local/dev requests continue to requireAuth.
+    authMiddleware = async (_req, _res, next): Promise<void> => {
+      next();
+    };
   }
 
   const router = Router();
 
   router.post('/', authMiddleware, requireAuth, goalController.createGoal);
   router.get('/', authMiddleware, requireAuth, goalController.getGoals);
+  router.post('/plan-preview', authMiddleware, requireAuth, goalController.previewPlan);
   router.get('/:id', authMiddleware, requireAuth, goalController.getGoal);
   router.post('/:id/plan', authMiddleware, requireAuth, goalController.generatePlan);
 

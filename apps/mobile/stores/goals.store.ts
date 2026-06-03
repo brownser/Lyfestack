@@ -12,7 +12,7 @@ interface GoalsState {
   fetchGoals: () => Promise<void>;
   fetchGoal: (id: string) => Promise<void>;
   createGoal: (payload: CreateGoalPayload) => Promise<Goal>;
-  generatePlan: (goalId: string, templateId: string, answers: DiagnosticAnswer[], userId: string) => Promise<Plan>;
+  generatePlan: (goalId: string, templateId: string, answers: DiagnosticAnswer[]) => Promise<Plan>;
   clearError: () => void;
 }
 
@@ -58,10 +58,10 @@ export const useGoalsStore = create<GoalsState>((set) => ({
     }
   },
 
-  generatePlan: async (goalId, templateId, answers, userId) => {
+  generatePlan: async (goalId, templateId, answers) => {
     set({ isLoading: true, error: null });
     try {
-      const plan = await goalsApi.generatePlan(goalId, templateId, answers, userId);
+      const plan = await goalsApi.generatePlan(goalId, templateId, answers);
       set({ currentPlan: plan, isLoading: false });
       return plan;
     } catch (err: unknown) {

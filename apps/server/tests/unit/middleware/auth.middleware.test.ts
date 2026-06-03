@@ -5,7 +5,6 @@ import { AuthenticationError } from '../../../src/errors/AppError';
 function makeReq(authHeader?: string): Partial<Request> {
   return {
     headers: authHeader ? { authorization: authHeader } : {},
-    user: undefined,
   };
 }
 
@@ -140,7 +139,7 @@ describe('requireAuth', () => {
   });
 
   it('calls next(AuthenticationError) when req.user is undefined', () => {
-    const req = { user: undefined } as Request;
+    const req = {} as Request;
     const next = makeNext();
 
     requireAuth(req, {} as Response, next);

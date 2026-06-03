@@ -59,7 +59,9 @@ function getBriefAuthMiddleware() {
     try {
       _briefAuthMiddleware = createAuthMiddleware(getSupabaseClient());
     } catch {
-      _briefAuthMiddleware = (_req, _res, next) => next();
+      _briefAuthMiddleware = async (_req, _res, next): Promise<void> => {
+        next();
+      };
     }
   }
   return _briefAuthMiddleware;

@@ -13,6 +13,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { DarkTheme } from '../../theme/colors';
 import { TextStyles, Spacing, BorderRadius } from '../../theme';
 import { Colors } from '@lyfestack/shared';
+import { GoalSetupProgress } from '../../components/goal-setup/GoalSetupProgress';
 import { getTemplateById } from '../../services/templates.api';
 import type { TemplateDefinition, DiagnosticQuestion } from '../../services/templates.api';
 import type { DiagnosticAnswer } from '../../services/goals.api';
@@ -35,6 +36,7 @@ export default function DiagnosticScreen() {
     getTemplateById(templateId)
       .then((t) => {
         setTemplate(t);
+        setGoalTitle((current) => current || t.name);
         // Pre-fill default answers for scale questions
         const defaults: Record<string, string | number | boolean> = {};
         t.diagnosticQuestions.forEach((q) => {
@@ -48,16 +50,26 @@ export default function DiagnosticScreen() {
       .finally(() => setIsLoading(false));
   }, [templateId]);
 
+  const questions = template?.diagnosticQuestions ?? [];
+  const answeredQuestions = questions.filter((q) => {
+    const answer = answers[q.id];
+    return answer !== undefined && answer !== '';
+  }).length;
+
   function setAnswer(questionId: string, value: string | number | boolean) {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
   }
 
-  async function handleSubmit() {
+  function handleSubmit() {
     if (!goalTitle.trim()) {
       setError('Please enter a goal title');
       return;
     }
     if (!template) return;
+    if (answeredQuestions < questions.length) {
+      setError('Please answer each setup question before reviewing your plan.');
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
@@ -172,8 +184,32 @@ export default function DiagnosticScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
+        <GoalSetupProgress
+          currentStep={2}
+          title="Loading your questions"
+          subtitle="We are preparing the guided prompts for this template."
+          onBack={() => router.back()}
+        />
         <View style={styles.center}>
           <ActivityIndicator color={Colors.accent} size="large" />
+          <Text style={styles.loadingText}>Preparing setup questions...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error && !template) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <GoalSetupProgress
+          currentStep={2}
+          title="Questions unavailable"
+          subtitle="You can go back and choose another template, or retry from the previous page."
+          onBack={() => router.back()}
+        />
+        <View style={styles.center}>
+          <Text style={styles.errorTitle}>Could not load this template</Text>
+          <Text style={styles.errorText}>{error}</Text>
         </View>
       </SafeAreaView>
     );
@@ -181,16 +217,20 @@ export default function DiagnosticScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <GoalSetupProgress
+        currentStep={2}
+        title={templateName ?? 'Answer setup questions'}
+        subtitle="Tune the plan inputs now; the back button keeps this as a normal page flow."
+        onBack={() => router.back()}
+      />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={styles.backText}>← Back</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>{templateName ?? 'Set Up Your Goal'}</Text>
-          <Text style={styles.subtitle}>Answer a few questions so we can build your plan</Text>
+        <View style={styles.answerProgressCard}>
+          <Text style={styles.answerProgressLabel}>Question progress</Text>
+          <Text style={styles.answerProgressValue}>
+            {answeredQuestions}/{questions.length} answered
+          </Text>
         </View>
 
-        {/* Goal title */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Goal title</Text>
           <TextInput
@@ -202,8 +242,7 @@ export default function DiagnosticScreen() {
           />
         </View>
 
-        {/* Diagnostic questions */}
-        {template?.diagnosticQuestions.map((q) => renderQuestion(q))}
+        {questions.map((q) => renderQuestion(q))}
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
@@ -232,6 +271,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  loadingText: {
+    ...TextStyles.body,
+    color: DarkTheme.text.secondary,
+    textAlign: 'center',
+  },
+  errorTitle: {
+    ...TextStyles.h4,
+    color: DarkTheme.text.primary,
+    textAlign: 'center',
   },
   scroll: {
     padding: Spacing.lg,
@@ -253,6 +304,25 @@ const styles = StyleSheet.create({
   subtitle: {
     ...TextStyles.body,
     color: DarkTheme.text.secondary,
+  },
+  answerProgressCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: DarkTheme.surface,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: DarkTheme.border,
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
+  },
+  answerProgressLabel: {
+    ...TextStyles.small,
+    color: DarkTheme.text.secondary,
+  },
+  answerProgressValue: {
+    ...TextStyles.bodyMedium,
+    color: Colors.accent,
   },
   section: {
     marginBottom: Spacing.lg,
