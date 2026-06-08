@@ -59,7 +59,7 @@ export default function ProfileScreen() {
   const trustTier = user?.trustTier ?? TrustTier.ASSISTED;
 
   const handleLogout = () => {
-    logout();
+    void logout();
     router.replace('/onboarding');
   };
 

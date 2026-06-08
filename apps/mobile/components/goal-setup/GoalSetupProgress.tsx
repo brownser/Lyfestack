@@ -21,7 +21,7 @@ export function GoalSetupProgress({
   backLabel = 'Back',
 }: GoalSetupProgressProps) {
   const safeStep = Math.min(Math.max(currentStep, 1), STEPS.length);
-  const progressWidth = `${(safeStep / STEPS.length) * 100}%` as `${number}%`;
+  const progressWidth: `${number}%` = `${(safeStep / STEPS.length) * 100}%`;
 
   return (
     <View style={styles.container}>

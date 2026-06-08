@@ -245,7 +245,7 @@ export default function PlanPreviewScreen() {
 
         <TouchableOpacity
           style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]}
-          onPress={handleSubmit}
+          onPress={() => void handleSubmit()}
           disabled={isSubmitting}
           activeOpacity={0.85}
         >

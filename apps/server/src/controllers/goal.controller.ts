@@ -110,10 +110,8 @@ export class GoalController {
 
     try {
       const data = parsed.data as GeneratePlanBody;
-      const planPreview = this.goalService.previewPlan(
-        data.templateId,
-        data.answers,
-        req.user.id,
+      const planPreview = await Promise.resolve(
+        this.goalService.previewPlan(data.templateId, data.answers, req.user.id),
       );
       res.json({ planPreview });
     } catch (err) {
@@ -138,11 +136,8 @@ export class GoalController {
 
     try {
       const data = parsed.data as GeneratePlanBody;
-      const plan = await this.goalService.generatePlan(
-        id,
-        data.templateId,
-        data.answers,
-        req.user.id,
+      const plan = await Promise.resolve(
+        this.goalService.generatePlan(id, data.templateId, data.answers, req.user.id),
       );
       res.status(201).json({ plan });
     } catch (err) {

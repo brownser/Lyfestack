@@ -96,6 +96,9 @@ export class GoalService {
   }
 
   previewPlan(templateId: string, answers: DiagnosticAnswer[], userId: string) {
+    const template = templateService.getById(templateId);
+    if (!template) throw new NotFoundError(`Template ${templateId}`);
+
     return planningService.previewPlan(templateId, answers, {
       userId,
       trustTier: TrustTier.AUTONOMOUS,
@@ -104,7 +107,7 @@ export class GoalService {
     });
   }
 
-  async generatePlan(
+  generatePlan(
     goalId: string,
     templateId: string,
     answers: DiagnosticAnswer[],

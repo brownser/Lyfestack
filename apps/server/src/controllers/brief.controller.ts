@@ -62,7 +62,7 @@ function buildMockTasks(userId: string): Task[] {
 }
 
 export class BriefController {
-  getTodayBrief = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  getTodayBrief = (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
       return next(new ValidationError('Authentication required'));
     }
@@ -88,7 +88,7 @@ export class BriefController {
     }
   };
 
-  updateTaskStatus = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  updateTaskStatus = (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
       return next(new ValidationError('Authentication required'));
     }
